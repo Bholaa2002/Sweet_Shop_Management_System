@@ -45,3 +45,31 @@ exports.deleteSweet = async (req, res) => {
     await sweetService.deleteSweet(req.params.id);
     return res.status(200).json({ message: "Sweet deleted" });
 };
+
+exports.purchaseSweet = async (req, res) => {
+    try {
+        const sweet = await sweetService.purchaseSweet(req.params.id);
+        return res.status(200).json(sweet);
+    } catch (err) {
+        return res.status(400).json({ message: err.message });
+    }
+};
+
+// 🟢 RESTOCK (admin)
+exports.restockSweet = async (req, res) => {
+    try {
+        const { quantity } = req.body;
+        if (quantity == null) {
+            return res.status(400).json({ message: "Quantity required" });
+        }
+
+        const sweet = await sweetService.restockSweet(
+            req.params.id,
+            Number(quantity)
+        );
+        return res.status(200).json(sweet);
+    } catch (err) {
+        // role middleware already handles 403
+        return res.status(400).json({ message: err.message });
+    }
+};
