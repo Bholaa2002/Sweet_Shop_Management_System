@@ -1,57 +1,47 @@
-const Sweet = require("../models/Sweet");
+const sweetService = require("../services/sweet.service");
 
-// CREATE (already exists)
+// CREATE
 exports.createSweet = async (req, res) => {
-    try {
-        const { name, category, price, quantity } = req.body;
+    const { name, category, price, quantity } = req.body;
 
-        if (!name || !category || price == null || quantity == null) {
-            return res.status(400).json({ message: "All fields required" });
-        }
-
-        const sweet = await Sweet.create({ name, category, price, quantity });
-        return res.status(201).json(sweet);
-    } catch (err) {
-        return res.status(500).json({ message: "Server error" });
+    if (!name || !category || price == null || quantity == null) {
+        return res.status(400).json({ message: "All fields required" });
     }
+
+    const sweet = await sweetService.createSweet({
+        name,
+        category,
+        price,
+        quantity,
+    });
+
+    return res.status(201).json(sweet);
 };
 
-// 🟢 LIST
+// LIST
 exports.listSweets = async (req, res) => {
-    const sweets = await Sweet.find();
+    const sweets = await sweetService.listSweets();
     return res.status(200).json(sweets);
 };
 
-// 🟢 SEARCH
+// SEARCH
 exports.searchSweets = async (req, res) => {
-    const { name, category, minPrice, maxPrice } = req.query;
-
-    const filter = {};
-    if (name) filter.name = new RegExp(name, "i");
-    if (category) filter.category = category;
-    if (minPrice || maxPrice) {
-        filter.price = {};
-        if (minPrice) filter.price.$gte = Number(minPrice);
-        if (maxPrice) filter.price.$lte = Number(maxPrice);
-    }
-
-    const sweets = await Sweet.find(filter);
+    const sweets = await sweetService.searchSweets(req.query);
     return res.status(200).json(sweets);
 };
 
-// 🟢 UPDATE (admin)
+// UPDATE
 exports.updateSweet = async (req, res) => {
-    const sweet = await Sweet.findByIdAndUpdate(
+    const sweet = await sweetService.updateSweet(
         req.params.id,
-        req.body,
-        { new: true }
+        req.body
     );
 
     return res.status(200).json(sweet);
 };
 
-// 🟢 DELETE (admin)
+// DELETE
 exports.deleteSweet = async (req, res) => {
-    await Sweet.findByIdAndDelete(req.params.id);
+    await sweetService.deleteSweet(req.params.id);
     return res.status(200).json({ message: "Sweet deleted" });
 };
