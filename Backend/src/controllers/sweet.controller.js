@@ -1,64 +1,108 @@
 const sweetService = require("../services/sweet.service");
 
-// CREATE
+/**
+ * CREATE Sweet (Admin)
+ */
 exports.createSweet = async (req, res) => {
-    const { name, category, price, quantity } = req.body;
+    try {
+        const { name, category, price, quantity } = req.body;
 
-    if (!name || !category || price == null || quantity == null) {
-        return res.status(400).json({ message: "All fields required" });
+        if (!name || !category || price == null || quantity == null) {
+            return res.status(400).json({ message: "All fields required" });
+        }
+
+        const sweet = await sweetService.createSweet({
+            name,
+            category,
+            price,
+            quantity,
+        });
+
+        return res.status(201).json(sweet);
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({
+            message: err.message || "Server error",
+        });
     }
-
-    const sweet = await sweetService.createSweet({
-        name,
-        category,
-        price,
-        quantity,
-    });
-
-    return res.status(201).json(sweet);
 };
 
-// LIST
+/**
+ * LIST all sweets (Public)
+ */
 exports.listSweets = async (req, res) => {
-    const sweets = await sweetService.listSweets();
-    return res.status(200).json(sweets);
+    try {
+        const sweets = await sweetService.listSweets();
+        return res.status(200).json(sweets);
+    } catch (err) {
+        return res.status(500).json({ message: "Server error" });
+    }
 };
 
-// SEARCH
+/**
+ * SEARCH sweets (Public)
+ */
 exports.searchSweets = async (req, res) => {
-    const sweets = await sweetService.searchSweets(req.query);
-    return res.status(200).json(sweets);
+    try {
+        const sweets = await sweetService.searchSweets(req.query);
+        return res.status(200).json(sweets);
+    } catch (err) {
+        return res.status(500).json({ message: "Server error" });
+    }
 };
 
-// UPDATE
+/**
+ * UPDATE sweet (Admin)
+ */
 exports.updateSweet = async (req, res) => {
-    const sweet = await sweetService.updateSweet(
-        req.params.id,
-        req.body
-    );
+    try {
+        const sweet = await sweetService.updateSweet(
+            req.params.id,
+            req.body
+        );
 
-    return res.status(200).json(sweet);
+        return res.status(200).json(sweet);
+    } catch (err) {
+        return res.status(err.statusCode || 400).json({
+            message: err.message,
+        });
+    }
 };
 
-// DELETE
+/**
+ * DELETE sweet (Admin)
+ */
 exports.deleteSweet = async (req, res) => {
-    await sweetService.deleteSweet(req.params.id);
-    return res.status(200).json({ message: "Sweet deleted" });
+    try {
+        await sweetService.deleteSweet(req.params.id);
+        return res.status(200).json({ message: "Sweet deleted" });
+    } catch (err) {
+        return res.status(err.statusCode || 400).json({
+            message: err.message,
+        });
+    }
 };
 
+/**
+ * PURCHASE sweet (User)
+ */
 exports.purchaseSweet = async (req, res) => {
     try {
         const sweet = await sweetService.purchaseSweet(req.params.id);
         return res.status(200).json(sweet);
     } catch (err) {
-        return res.status(400).json({ message: err.message });
+        return res.status(err.statusCode || 400).json({
+            message: err.message,
+        });
     }
 };
 
-// 🟢 RESTOCK (admin)
+/**
+ * RESTOCK sweet (Admin)
+ */
 exports.restockSweet = async (req, res) => {
     try {
         const { quantity } = req.body;
+
         if (quantity == null) {
             return res.status(400).json({ message: "Quantity required" });
         }
@@ -67,9 +111,11 @@ exports.restockSweet = async (req, res) => {
             req.params.id,
             Number(quantity)
         );
+
         return res.status(200).json(sweet);
     } catch (err) {
-        // role middleware already handles 403
-        return res.status(400).json({ message: err.message });
+        return res.status(err.statusCode || 400).json({
+            message: err.message,
+        });
     }
 };
